@@ -54,8 +54,8 @@ Everything that lets someone resume the project cold MUST be versioned IN the re
   - `engineering-supervisor` (VETO) and `product-supervisor` (VETO) — review-only agents, required before merging substantial changes. Their findings go to `docs/feedback/`.
   - Recurring executors whose rules don't change per brief (e.g. a UI builder carrying the design system, a DB engineer carrying the security rules). One-off briefs use built-in agents — don't over-create.
 - `.claude/settings.json` Stop hook — at session end, update or append to STATE.md so resumability never depends on anyone remembering. A forcing function, not a reminder.
-- **CI from commit 1** with every quality gate the spec names (lint, typecheck, tests, domain evals). Red until earned green. Nothing merges red.
-- **Testing floor** (don't re-decide it per project): if the product has a web UI, a browser smoke suite exists from v0 — boots, main route renders, core flow completes — and runs pre-push and in CI. E2E depth only for flows the spec marks business-critical; pure style or layout changes need smoke only. If DOM selectors change, tests update in the same commit. Non-web products: the cheapest equivalent end-to-end check (CLI run on a fixture, API golden test).
+- **Quality gates from commit 1, WITHOUT GitHub Actions** (Diego's account can't run Actions on private repos — billing — and he vetoed chasing it project by project). Two gates, both versioned: (1) the **deploy build** runs typecheck + unit tests before building (e.g. Vercel `buildCommand`: `check && test && build`), so red never ships; (2) a **pre-push git hook** in `.githooks/`, activated by `npm install` via `"prepare": "git config core.hooksPath .githooks"`, runs typecheck + unit + smoke. Every gate the spec names (lint, evals…) goes in one of the two. Never propose or create `.github/workflows/`.
+- **Testing floor** (don't re-decide it per project): if the product has a web UI, a browser smoke suite exists from v0 — boots, main route renders, core flow completes — and runs in the pre-push hook. E2E depth only for flows the spec marks business-critical; pure style or layout changes need smoke only. If DOM selectors change, tests update in the same commit. Non-web products: the cheapest equivalent end-to-end check (CLI run on a fixture, API golden test).
   - **The inner dev loop is a fast unit layer with the edges stubbed** (external APIs, DB): runs in seconds with nothing booted, exercises the domain rules. E2E is a gate, never the inner loop — if verifying a change means starting the stack, iteration speed dies and verification gets skipped.
   - **Tests run against an isolated environment** (own DB/instance/test project), never against dev data. Test-only routes or resets are gated behind an env var that only the test environment sets.
   - **External API → a mock that serves the SAME fixture files the unit tests read**, so unit and E2E can't drift. Fixtures are hand-authored and each one pins a named domain edge case — mine these from the user: enumerating the weird cases is where their domain knowledge feeds the tests.
@@ -72,7 +72,7 @@ If the product has users: personas, UX flows and design tokens FIRST, evaluated 
 - Every data shape is defined ONCE and every other layer derives or infers it (schema → types → client). A hand-written duplicate of a shape that exists elsewhere is a bug even while it still matches — duplicates drift silently and no one reviews the drift.
 - Every layer: tests green before the next layer starts.
 - Supervisors review AT EACH MILESTONE, not once at the end — a milestone veto is 4 fixes; an end-of-build veto is 30.
-- Every rule the user cares about must have a check that runs WITHOUT the user (tests, evals, CI gates). Autonomy = self-verification.
+- Every rule the user cares about must have a check that runs WITHOUT the user (tests, evals, build and pre-push gates). Autonomy = self-verification.
 
 ## 5. The user's role from session 2 on
 

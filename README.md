@@ -8,6 +8,7 @@ Small, self-contained tools built to fix real day-to-day frictions — mostly ar
 |---|---|---|
 | [project-kickoff](tools/project-kickoff/) | [Claude Code](https://claude.com/claude-code) | Makes the agent spend session 1 building the project's harness — spec, `CLAUDE.md`, `STATE.md`, review agents, CI — so the project survives a cold return and a new pair of hands, instead of living in the chat history. |
 | [limit-resume-concierge](tools/limit-resume-concierge/) | [Claude Code](https://claude.com/claude-code) | When you hit the 5h usage limit, it records which sessions were cut off mid-task and automatically wakes them up as soon as your quota comes back. |
+| [xcode-janitor](tools/xcode-janitor/) | Xcode on macOS | Daily launchd job that keeps simulators, simulator runtimes, DerivedData and DeviceSupport from growing forever: newest runtime only, idle simulators erased, stale builds removed. |
 
 ## How to use this repo
 
