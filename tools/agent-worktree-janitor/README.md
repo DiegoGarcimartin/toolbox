@@ -8,7 +8,9 @@ agent-worktree-janitor runs once a day from launchd and does three things.
 
 **1. Slims idle worktrees.** After 3 days without activity it deletes the rebuildable folders at the worktree root: `node_modules`, `.next`, `out`, `dist`, `build`, `.turbo`, `.vercel/output`, `.svelte-kit`, `.parcel-cache`, `.seo-card-cache`. A folder goes only if git ignores it, so tracked files and work in progress are never touched. The worktree keeps its original modification time, so slimming does not count as activity.
 
-**2. Removes worktrees that hold no work.** A worktree goes only if all of these hold:
+**2. Empties scratch folders of idle worktrees.** After 10 days without activity it deletes `.local` (where agents leave downloads and run outputs) when git ignores it, even if the worktree is kept for uncommitted changes. Change the list with `SCRATCH_DIRS`. A `.local` that is a symlink is left alone. This came in on 12 December 2026: worktrees kept for their uncommitted changes held 129 GB of `.local` and the disk fell to 4 GB free.
+
+**3. Removes worktrees that hold no work.** A worktree goes only if all of these hold:
 
 - No activity for 10 days: its last commit, its index and the checkout folder are all older than that.
 - No uncommitted or untracked changes.
