@@ -18,7 +18,7 @@ agent-worktree-janitor runs once a day from launchd and does three things.
 
 Removal uses `git worktree remove` without `--force`, which refuses if anything is left, and keeps the branch. Ignored files inside the worktree (`.local`, caches) go with it, so anything a doc cites from there has to be copied out first. This covers subagent worktrees (`agent-*`) and the session worktrees the desktop app creates (`.claude/worktrees/<name>`): the app never removes those, and in December 2026 they had filled 150 GB.
 
-**3. Warns when the disk is low.** If free space drops under 60 GB it shows a macOS notification and writes the biggest folders under `ROOT` to the log.
+**4. Warns when the disk is low.** If free space drops under 60 GB it shows a macOS notification and writes the biggest folders under `ROOT` to the log.
 
 Settings are environment variables at the top of the script: `ROOT` (folder holding your repos, default `~/claude`), `IDLE_DAYS` (10), `SLIM_DAYS` (3), `MIN_FREE_GB` (60) and `SLIM_DIRS`.
 
